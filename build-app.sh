@@ -4,7 +4,7 @@ set -e
 APP_NAME="G309MouseTool"
 BUNDLE_NAME="KMC"
 BUNDLE_ID="com.jc.kmc"
-VERSION="2.0.2"
+VERSION="2.0.3"
 BUILD_DIR=".build/release"
 APP_DIR="build/KMC_v${VERSION}.app"
 
@@ -70,9 +70,25 @@ fi
 # PkgInfo
 echo -n "APPL????" > "${APP_DIR}/Contents/PkgInfo"
 
-# Ad-hoc code sign
+# Code signing
+#   Developer ID (auto-detected, or KMC_SIGN_IDENTITY="..."): a stable identity, so macOS
+#   keeps the Accessibility / Input Monitoring grants across rebuilds and updates.
+#   Hardened runtime + secure timestamp are required for notarization (release.sh).
+#   No Developer ID in the keychain (or KMC_SIGN_IDENTITY=-): ad-hoc, local use only —
+#   every rebuild then invalidates the permission grants.
 echo "=== Code signing ==="
-codesign --force --deep --sign - "${APP_DIR}"
+SIGN_ID="${KMC_SIGN_IDENTITY:-$(security find-identity -v -p codesigning 2>/dev/null | awk -F'"' '/Developer ID Application/ {print $2; exit}')}"
+if [ -n "$SIGN_ID" ] && [ "$SIGN_ID" != "-" ]; then
+    if ! codesign --force --options runtime --timestamp --sign "$SIGN_ID" "${APP_DIR}"; then
+        echo "경고: 타임스탬프 서버에 연결하지 못해 타임스탬프 없이 서명합니다 (이 Mac에서는 사용 가능, 공증은 불가)" >&2
+        codesign --force --options runtime --timestamp=none --sign "$SIGN_ID" "${APP_DIR}"
+    fi
+    echo "서명: ${SIGN_ID} (강화 런타임)"
+else
+    codesign --force --sign - "${APP_DIR}"
+    echo "서명: ad-hoc (로컬 전용 — 재빌드마다 권한 재허용 필요)"
+fi
+codesign --verify --strict "${APP_DIR}"
 echo "서명 완료: $(codesign -dv "${APP_DIR}" 2>&1 | grep Identifier)"
 
 # Release zip (ditto preserves bundle structure + signature; --norsrc drops ._* AppleDouble noise)

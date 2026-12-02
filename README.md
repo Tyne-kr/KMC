@@ -8,6 +8,10 @@ macOS menu bar utility that combines scroll reversal, mouse gesture-based Space 
   <img src="screenshot.png" width="420" alt="KMC Settings">
 </p>
 
+<p align="center">
+  <a href="https://github.com/Tyne-kr/KMC/releases/latest"><b>Download the latest KMC</b></a>
+</p>
+
 ## Why?
 
 Jc가 MacBook Pro에서 Logitech G309 게이밍 마우스와 외장 키보드를 사용하던 중 겪은 불편함에서 시작된 프로젝트입니다.
@@ -70,6 +74,17 @@ Instead of installing four separate utilities, Jc built a single lightweight men
 - Accessibility permission (for event taps)
 - Input Monitoring permission (for HID device access)
 
+## Install
+
+1. Download the [latest release](https://github.com/Tyne-kr/KMC/releases/latest) — a `.dmg` from v2.0.3 on, a `.zip` for v2.0.2 and earlier
+2. Open the `.dmg` and drag **KMC** onto **Applications** (for a `.zip`, unzip it and move `KMC_v{VERSION}.app` there)
+3. Launch KMC from Applications (it lives in the menu bar)
+4. Grant **Accessibility** and **Input Monitoring** when asked, then turn on the features you want
+
+From v2.0.3, KMC is signed with a Developer ID and notarized by Apple, so it opens without a Gatekeeper warning and keeps its permissions when you install a newer version over it. Releases up to v2.0.2 are ad-hoc signed: if macOS blocks the first launch, allow it in **System Settings → Privacy & Security**, and grant the permissions again after each update.
+
+> **설치 (한국어):** [최신 릴리스](https://github.com/Tyne-kr/KMC/releases/latest)에서 받아 설치한 뒤 실행하고, **손쉬운 사용**과 **입력 모니터링** 권한을 허용하세요. 메뉴바에 아이콘이 생깁니다. v2.0.3부터는 애플 공증을 받은 `.dmg`라서 열어서 **KMC**를 **Applications** 폴더로 끌어다 놓기만 하면 되고, 새 버전을 덮어써도 권한이 그대로 유지됩니다. v2.0.2까지는 `.zip`이라 처음 실행이 막히면 **시스템 설정 → 개인정보 보호 및 보안**에서 허용해야 하고, 업데이트할 때마다 권한을 다시 허용해야 합니다.
+
 ## Build
 
 No Xcode required. Uses Swift Package Manager:
@@ -78,7 +93,19 @@ No Xcode required. Uses Swift Package Manager:
 bash build-app.sh
 ```
 
-The built app will be at `build/KMC_v{VERSION}.app` (a release zip is generated alongside it).
+The built app will be at `build/KMC_v{VERSION}.app` (a zip is generated alongside it). If a **Developer ID Application** certificate is in the keychain, it is used automatically (hardened runtime), so macOS keeps the permission grants across rebuilds; otherwise the app is ad-hoc signed and must be re-granted after every rebuild.
+
+### Release (maintainer)
+
+```bash
+bash release.sh   # sign → notarize app → build DMG → notarize DMG → Gatekeeper check
+```
+
+One-time setup — store notarization credentials in the keychain (use an app-specific password from account.apple.com):
+
+```bash
+xcrun notarytool store-credentials "KMC-notary" --apple-id "<Apple ID>" --team-id "<Team ID>"
+```
 
 ## Test
 
@@ -90,16 +117,7 @@ trap that caused the v1.9.3 trackpad misdetection):
 swift test
 ```
 
-> Note: the app is ad-hoc signed, so macOS may ask you to re-grant
-> Accessibility / Input Monitoring after each rebuild. Saved feature
-> preferences survive permission resets and restore on the next launch.
-
-## Install
-
-1. Move `KMC_v{VERSION}.app` to `/Applications`
-2. Launch the app (appears in menu bar)
-3. Grant Accessibility and Input Monitoring permissions when prompted
-4. Enable desired features via the settings window
+Saved feature preferences survive permission resets: features turn back on as soon as both permissions are granted again.
 
 ## How It Works
 
