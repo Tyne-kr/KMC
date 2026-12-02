@@ -8,3 +8,8 @@ save/
 .idea/
 xcuserdata/
 DerivedData/
+
+# dockswipe-harness build outputs (sources only are tracked)
+tools/dockswipe-harness/harness
+tools/dockswipe-harness/spaces
+tools/dockswipe-harness/fswin

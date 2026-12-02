@@ -119,6 +119,8 @@ swift test
 
 Saved feature preferences survive permission resets: features turn back on as soon as both permissions are granted again.
 
+If Space switching stops working after a macOS update, [`tools/dockswipe-harness`](tools/dockswipe-harness) A/B-tests the synthetic gesture encodings directly, without rebuilding the app (instructions in its README, Korean).
+
 ## How It Works
 
 | Feature | Mechanism |
